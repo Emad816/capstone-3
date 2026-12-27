@@ -23,6 +23,7 @@ class ProductServiceTest {
     @Autowired
     private ProductService productService;
 
+    // bug 1: search only returned featured products
     @Test
     void search_withNoFilters_shouldReturn_allProducts()
     {
@@ -36,6 +37,7 @@ class ProductServiceTest {
         assertEquals(expected, actual);
     }
 
+    // bug 2: a new stock value was never saved
     @Test
     void update_shouldSave_Stock()
     {

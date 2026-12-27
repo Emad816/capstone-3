@@ -23,6 +23,7 @@ public class ProductService
                 ? productRepository.findByCategoryId(categoryId)
                 : productRepository.findAll();
 
+        // each filter only runs if the user sent it
         return products.stream()
                        .filter(p -> minPrice == null || p.getPrice().compareTo(minPrice) >= 0)
                        .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
@@ -49,6 +50,7 @@ public class ProductService
     public Product update(int productId, Product product)
     {
         Product existing = productRepository.findById(productId).orElseThrow();
+        // every field needs a line here, or its change won't be saved
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
         existing.setCategoryId(product.getCategoryId());

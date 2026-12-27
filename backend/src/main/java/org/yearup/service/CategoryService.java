@@ -24,13 +24,13 @@ public class CategoryService
 
     public Category getById(int categoryId)
     {
-        // get category by id
+        // null means not found, the controller decides what to do
         return categoryRepository.findById(categoryId).orElse(null);
     }
 
     public Category create(Category category)
     {
-        // Set id to 0 to mark it new
+        // 0 means new, so this can never overwrite an existing category
         category.setCategoryId(0);
         return categoryRepository.save(category);
     }
@@ -38,6 +38,8 @@ public class CategoryService
     public Category update(int categoryId, Category category)
     {
         Category existing = categoryRepository.findById(categoryId).orElseThrow();
+
+        // copy only the fields that are allowed to change
         existing.setName(category.getName());
         existing.setDescription(category.getDescription());
         return categoryRepository.save(existing);

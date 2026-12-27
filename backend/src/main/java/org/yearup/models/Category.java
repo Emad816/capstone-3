@@ -12,6 +12,7 @@ public class Category
     @Column(name = "category_id")
     private int categoryId;
 
+    // the database allows an empty name, so block it here
     @NotBlank
     @Column(name = "name")
     private String name;
