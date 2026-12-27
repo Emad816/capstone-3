@@ -1,6 +1,7 @@
 package org.yearup.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.validation.constraints.Min;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -8,6 +9,9 @@ import java.math.RoundingMode;
 public class ShoppingCartItem
 {
     private Product product = null;
+
+    // at least 1, so the total can never go negative
+    @Min(1)
     private int quantity = 1;
     private BigDecimal discountPercent = BigDecimal.ZERO;
 

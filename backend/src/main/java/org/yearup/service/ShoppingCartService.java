@@ -32,6 +32,7 @@ public class ShoppingCartService
 
         ShoppingCart cart = new ShoppingCart();
 
+        // each row only has ids, so look up the full product
         for (CartItem cartItem : rows) {
             Product p = productService.getById(cartItem.getProductId());
             ShoppingCartItem item = new ShoppingCartItem();
@@ -45,11 +46,13 @@ public class ShoppingCartService
 
     public ShoppingCart addProduct(int productId, int userId)
     {
+        // make sure the product is real before adding it
         if (productService.getById(productId) == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 
         CartItem cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
+        // already in the cart: add one more. If not, add a new row
         if (cartItem != null)
         {
             cartItem.setQuantity(cartItem.getQuantity() + 1);
@@ -63,9 +66,26 @@ public class ShoppingCartService
             shoppingCartRepository.save(item);
         }
 
+        // return the whole cart so the website can refresh the total
         return getByUserId(userId);
     }
 
+    public ShoppingCart updateQuantity(int productId, int quantity, int userId)
+    {
+        CartItem  cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        // can only change a product that's already in this user's cart
+        if (cartItem == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+        cartItem.setQuantity(quantity);
+        shoppingCartRepository.save(cartItem);
+
+        // return the whole cart so the website can refresh the total
+        return getByUserId(userId);
+    }
+    
+    // custom delete methods need a transaction
     @Transactional
     public ShoppingCart deleteProducts(int userId)
     {

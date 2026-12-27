@@ -1,11 +1,11 @@
 package org.yearup.controllers;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.yearup.models.ShoppingCart;
-import org.yearup.models.User;
+import org.yearup.models.*;
 import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
 import java.security.Principal;
@@ -13,7 +13,7 @@ import java.security.Principal;
 @RestController
 @RequestMapping("cart")
 @CrossOrigin
-@PreAuthorize("isAuthenticated()")
+@PreAuthorize("isAuthenticated()") // every cart action needs a logged-in user
 public class ShoppingCartController
 {
     // a shopping cart controller depends on the service layer
@@ -47,9 +47,16 @@ public class ShoppingCartController
     }
 
 
-    // add a PUT method to update an existing product in the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
-    // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
+    @PutMapping("/products/{productId}")
+    public ShoppingCart updateProduct(@PathVariable int productId,
+                                      @Valid @RequestBody ShoppingCartItem item, Principal principal)
+    {
+        int userId = getUserId(principal);
+        // quantity is the only value we use from the body
+        int quantity = item.getQuantity();
+
+        return shoppingCartService.updateQuantity(productId, quantity, userId);
+    }
 
 
     @DeleteMapping("")
@@ -61,7 +68,7 @@ public class ShoppingCartController
     }
 
 
-    // helper methode to get userId
+    // helper method: the token only has the username, so look up the id
     private int getUserId(Principal principal)
     {
         String userName = principal.getName();
