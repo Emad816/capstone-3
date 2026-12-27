@@ -30,11 +30,7 @@ public class ShoppingCartController
     @GetMapping("")
     public ShoppingCart getCart(Principal principal)
     {
-        // get the currently logged-in username
-        String userName = principal.getName();
-        // find database user by username
-        User user = userService.getByUserName(userName);
-        int userId = user.getId();
+        int userId = getUserId(principal);
 
         // use the shoppingCartService to get all items in the cart and return the cart
         return shoppingCartService.getByUserId(userId);
@@ -43,11 +39,7 @@ public class ShoppingCartController
     @PostMapping("/products/{productId}")
     public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal)
     {
-        // get the currently logged-in username
-        String userName = principal.getName();
-        // find database user by username
-        User user = userService.getByUserName(userName);
-        int userId = user.getId();
+        int userId = getUserId(principal);
 
         // use the shoppingCartService to add new item to shopping cart
         ShoppingCart shoppingCart = shoppingCartService.addProduct(productId, userId);
@@ -60,7 +52,21 @@ public class ShoppingCartController
     // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
 
 
-    // add a DELETE method to clear all products from the current users cart
-    // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+    @DeleteMapping("")
+    public ShoppingCart clearCart(Principal principal)
+    {
+        int userId = getUserId(principal);
+
+        return shoppingCartService.deleteProducts(userId);
+    }
+
+
+    // helper methode to get userId
+    private int getUserId(Principal principal)
+    {
+        String userName = principal.getName();
+        User user = userService.getByUserName(userName);
+        return user.getId();
+    }
 
 }

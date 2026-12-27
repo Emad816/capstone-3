@@ -2,6 +2,7 @@ package org.yearup.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.CartItem;
 import org.yearup.models.Product;
@@ -62,6 +63,13 @@ public class ShoppingCartService
             shoppingCartRepository.save(item);
         }
 
+        return getByUserId(userId);
+    }
+
+    @Transactional
+    public ShoppingCart deleteProducts(int userId)
+    {
+        shoppingCartRepository.deleteByUserId(userId);
         return getByUserId(userId);
     }
 }
