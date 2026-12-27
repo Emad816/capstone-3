@@ -35,4 +35,23 @@ class ProductServiceTest {
         //assert
         assertEquals(expected, actual);
     }
+
+    @Test
+    void update_shouldSave_Stock()
+    {
+        // arrange
+        Product oldValues = productRepository.findAll().get(0);
+        oldValues.setStock(50);
+
+        Product newValues = new Product();
+        newValues.setStock(22);
+
+        int expected = 22;
+
+        // act
+        Product actual = productService.update(oldValues.getProductId(), newValues);
+
+        // assert
+        assertEquals(expected, actual.getStock());
+    }
 }
