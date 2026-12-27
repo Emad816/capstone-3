@@ -28,4 +28,25 @@ public class ProfileService
                 orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    public Profile updateProfileByUserId(int userId, Profile profile)
+    {
+        // a new profile can be blank, but a saved one needs a name
+        if (profile.getFirstName() == null || profile.getFirstName().isBlank()
+                || profile.getLastName() == null || profile.getLastName().isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "First and last name are required.");
+
+        Profile existing = getByUserId(userId);
+
+        // userId is not copied, so nobody can change whose profile it is
+        existing.setFirstName(profile.getFirstName());
+        existing.setLastName(profile.getLastName());
+        existing.setPhone(profile.getPhone());
+        existing.setEmail(profile.getEmail());
+        existing.setAddress(profile.getAddress());
+        existing.setCity(profile.getCity());
+        existing.setState(profile.getState());
+        existing.setZip(profile.getZip());
+
+        return profileRepository.save(existing);
+    }
 }

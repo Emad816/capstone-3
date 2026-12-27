@@ -1,10 +1,8 @@
 package org.yearup.controllers;
 
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.yearup.models.Profile;
 import org.yearup.service.ProfileService;
 import org.yearup.service.UserService;
@@ -32,6 +30,15 @@ public class ProfileController {
         int userId = userService.getIdByUsername(principal.getName());
 
         return profileService.getByUserId(userId);
+    }
+
+    // no id in the url: you can only edit your own profile
+    @PutMapping("")
+    public Profile updateProfile(@Valid @RequestBody Profile profile, Principal principal)
+    {
+        int userId = userService.getIdByUsername(principal.getName());
+
+        return profileService.updateProfileByUserId(userId, profile);
     }
 
 }
