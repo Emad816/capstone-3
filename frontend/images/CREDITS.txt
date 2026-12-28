@@ -1,0 +1,29 @@
+PICTURE CREDITS
+NIGHTCART is a student project. Names, logos and artwork belong to their owners.
+
+GAME POSTERS
+Official artwork from the games' publishers, taken from Steam and Twitch.
+
+ACCESSORY POSTERS
+The neon scenes were drawn for this store. The products were cut out, relit and
+placed in the scene.
+
+Product pictures from the makers' own websites:
+  asus-monitor (ASUS), blue-yeti-mic and logitech-webcam (Logitech),
+  corsair-keyboard, gaming-chair and xl-mousepad (Corsair),
+  elgato-streamdeck (Elgato), hyperx-headset (HP HyperX),
+  ps5-charging-station (PlayStation), razer-mouse (Razer),
+  steelseries-headset (SteelSeries), switch-case (Nintendo),
+  xbox-controller (Xbox)
+gaming-desk is a drawn desk with the ASUS, Corsair, Logitech and SteelSeries pictures.
+cable-management is drawn completely.
+
+Pictures from Wikimedia Commons, changed for this store:
+  ps5-controller         "Playstation DualSense Controller.png" by Alex Cochrane, CC BY-SA 4.0
+  led-strips             "Adafruit NeoPixel Digital RGB.jpg" by nabseguf, CC BY-SA 4.0
+  vr-stand               "Meta quest 2 05.jpg" by Wasiul Bahar, CC BY-SA 4.0
+  xbox-cooling-stand     "Xbox Series X 2 (transparent background).png" by Der. Bellemer, CC BY 4.0
+  switch-pro-controller  "Nintendo-Switch-Pro-Controller-FL.jpg" by Evan-Amos, public domain
+The CC BY-SA posters above are shared under the same license.
+  https://creativecommons.org/licenses/by-sa/4.0/
+  https://creativecommons.org/licenses/by/4.0/
