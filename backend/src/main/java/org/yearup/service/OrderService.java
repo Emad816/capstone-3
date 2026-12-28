@@ -43,7 +43,6 @@ public class OrderService
         // get the profile to set order values
         Profile profile = profileService.getByUserId(userId);
 
-        ///////// save order ////////
         // start new order
         Order order = new Order();
 
@@ -61,10 +60,9 @@ public class OrderService
             order.setShippingAmount(new BigDecimal("9.99"));
         }
 
-        // save order to DB
+        // save first, the lines need the new order id
         orderRepository.save(order);
 
-        //////// save order line items //////////
         // get cart items to set order line items
         for (ShoppingCartItem cartItem : shoppingCart.getItems().values())
         {
@@ -81,7 +79,7 @@ public class OrderService
             orderLineItemRepository.save(orderLineItem);
         }
 
-        ///////// build order receipt /////////
+        // build the receipt from the cart we already loaded
         OrderReceipt orderReceipt = new OrderReceipt();
 
         orderReceipt.setOrder(order);

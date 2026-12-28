@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// one purchase: who bought it, when, and where it ships
 @Entity
 @Table(name = "orders")
 public class Order
