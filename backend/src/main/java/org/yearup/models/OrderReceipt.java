@@ -1,92 +1,44 @@
 package org.yearup.models;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+// what the customer gets back after checkout (no table)
 public class OrderReceipt
 {
-    private int orderId;
-    private int userId;
-    private LocalDateTime date;
-    private String address;
-    private String city;
-    private String state;
-    private String zip;
-    private BigDecimal shippingAmount;
+    @JsonUnwrapped // puts the order's fields at the top level of the JSON
+    private Order order;
+    private List<ShoppingCartItem> lineItems = new ArrayList<>();
+    private BigDecimal total;
 
-    private List<OrderLineItem> lineItems = new ArrayList<>();
-
-    public int getOrderId() {
-        return orderId;
+    public OrderReceipt()
+    {
     }
 
-    public void setOrderId(int orderId) {
-        this.orderId = orderId;
+    public Order getOrder() {
+        return order;
     }
 
-    public int getUserId() {
-        return userId;
+    public void setOrder(Order order) {
+        this.order = order;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
-
-    public LocalDateTime getDate() {
-        return date;
-    }
-
-    public void setDate(LocalDateTime date) {
-        this.date = date;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public String getState() {
-        return state;
-    }
-
-    public void setState(String state) {
-        this.state = state;
-    }
-
-    public String getZip() {
-        return zip;
-    }
-
-    public void setZip(String zip) {
-        this.zip = zip;
-    }
-
-    public BigDecimal getShippingAmount() {
-        return shippingAmount;
-    }
-
-    public void setShippingAmount(BigDecimal shippingAmount) {
-        this.shippingAmount = shippingAmount;
-    }
-
-    public List<OrderLineItem> getLineItems() {
+    public List<ShoppingCartItem> getLineItems() {
         return lineItems;
     }
 
-    public void setLineItems(List<OrderLineItem> lineItems) {
+    public void setLineItems(List<ShoppingCartItem> lineItems) {
         this.lineItems = lineItems;
+    }
+
+    public BigDecimal getTotal() {
+        return total;
+    }
+
+    public void setTotal(BigDecimal total) {
+        this.total = total;
     }
 }
