@@ -1,9 +1,10 @@
 package org.yearup.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Category;
 import org.yearup.repository.CategoryRepository;
-
 import java.util.List;
 
 @Service
@@ -24,8 +25,9 @@ public class CategoryService
 
     public Category getById(int categoryId)
     {
-        // null means not found, the controller decides what to do
-        return categoryRepository.findById(categoryId).orElse(null);
+        // 404 if the category doesn't exist
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     public Category create(Category category)
@@ -37,7 +39,7 @@ public class CategoryService
 
     public Category update(int categoryId, Category category)
     {
-        Category existing = categoryRepository.findById(categoryId).orElseThrow();
+        Category existing = getById(categoryId);
 
         // copy only the fields that are allowed to change
         existing.setName(category.getName());
@@ -47,6 +49,8 @@ public class CategoryService
 
     public void delete(int categoryId)
     {
+        getById(categoryId);
+
         categoryRepository.deleteById(categoryId);
     }
 }

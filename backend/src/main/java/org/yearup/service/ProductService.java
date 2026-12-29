@@ -1,6 +1,8 @@
 package org.yearup.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
 
@@ -38,7 +40,8 @@ public class ProductService
 
     public Product getById(int productId)
     {
-        return productRepository.findById(productId).orElse(null);
+        return productRepository.findById(productId).
+                orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     public Product create(Product product)
@@ -49,7 +52,7 @@ public class ProductService
 
     public Product update(int productId, Product product)
     {
-        Product existing = productRepository.findById(productId).orElseThrow();
+        Product existing = getById(productId);
         // every field needs a line here, or its change won't be saved
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
@@ -64,6 +67,8 @@ public class ProductService
 
     public void delete(int productId)
     {
+        // check if it does exist
+        getById(productId);
         productRepository.deleteById(productId);
     }
 }

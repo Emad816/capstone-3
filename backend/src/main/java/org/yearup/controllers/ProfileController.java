@@ -13,12 +13,14 @@ import java.security.Principal;
 @RequestMapping("profile")
 @CrossOrigin
 @PreAuthorize("isAuthenticated()") // every profile action needs a logged-in user
-public class ProfileController {
+public class ProfileController
+{
 
     private final ProfileService profileService;
     private final UserService userService;
 
-    public ProfileController(ProfileService profileService, UserService userService) {
+    public ProfileController(ProfileService profileService, UserService userService)
+    {
         this.profileService = profileService;
         this.userService = userService;
     }

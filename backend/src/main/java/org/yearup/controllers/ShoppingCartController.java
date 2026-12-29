@@ -20,7 +20,8 @@ public class ShoppingCartController
     private final ShoppingCartService shoppingCartService;
     private final UserService userService;
 
-    public ShoppingCartController(ShoppingCartService shoppingCartService, UserService userService) {
+    public ShoppingCartController(ShoppingCartService shoppingCartService, UserService userService)
+    {
         this.shoppingCartService = shoppingCartService;
         this.userService = userService;
     }
@@ -31,7 +32,6 @@ public class ShoppingCartController
     public ShoppingCart getCart(Principal principal)
     {
         int userId = getUserId(principal);
-
         // use the shoppingCartService to get all items in the cart and return the cart
         return shoppingCartService.getByUserId(userId);
     }
@@ -40,9 +40,9 @@ public class ShoppingCartController
     public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal)
     {
         int userId = getUserId(principal);
-
         // use the shoppingCartService to add new item to shopping cart
         ShoppingCart shoppingCart = shoppingCartService.addProduct(productId, userId);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(shoppingCart);
     }
 
@@ -71,9 +71,7 @@ public class ShoppingCartController
     // helper method: the token only has the username, so look up the id
     private int getUserId(Principal principal)
     {
-        String userName = principal.getName();
-        User user = userService.getByUserName(userName);
-        return user.getId();
+        return userService.getByUserName(principal.getName()).getId();
     }
 
 }

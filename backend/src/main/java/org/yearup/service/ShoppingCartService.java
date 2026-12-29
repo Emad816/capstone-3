@@ -33,7 +33,8 @@ public class ShoppingCartService
         ShoppingCart cart = new ShoppingCart();
 
         // each row only has ids, so look up the full product
-        for (CartItem cartItem : rows) {
+        for (CartItem cartItem : rows)
+        {
             Product p = productService.getById(cartItem.getProductId());
             ShoppingCartItem item = new ShoppingCartItem();
             item.setProduct(p);
@@ -47,8 +48,7 @@ public class ShoppingCartService
     public ShoppingCart addProduct(int productId, int userId)
     {
         // make sure the product is real before adding it
-        if (productService.getById(productId) == null)
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        productService.getById(productId);
 
         CartItem cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 

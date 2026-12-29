@@ -21,7 +21,8 @@ public class CategoriesController
     private final CategoryService categoryService;
     private final ProductService productService;
 
-    public CategoriesController(CategoryService categoryService, ProductService productService) {
+    public CategoriesController(CategoryService categoryService, ProductService productService)
+    {
         this.categoryService = categoryService;
         this.productService = productService;
     }
@@ -37,24 +38,15 @@ public class CategoriesController
     @GetMapping("/{id}")
     public Category getById(@PathVariable int id)
     {
-        Category category = categoryService.getById(id);
-
-        // the service returns null when it's not found, so turn that into a 404
-        if (category == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        return category;
+        return categoryService.getById(id);
     }
 
 
     @GetMapping("{categoryId}/products")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
-        // Check if category exists first
-        if (categoryService.getById(categoryId) == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        // Check if category exists first throw 404
+        categoryService.getById(categoryId);
         // get a list of product by categoryId
         return productService.listByCategoryId(categoryId);
     }
@@ -73,11 +65,6 @@ public class CategoriesController
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public Category updateCategory(@PathVariable int id,@Valid @RequestBody Category category)
     {
-        // stop here if it doesn't exist, so nothing gets changed
-        if (categoryService.getById(id) == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
         return categoryService.update(id, category);
     }
 
@@ -86,12 +73,7 @@ public class CategoriesController
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable int id)
     {
-        if (categoryService.getById(id) == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
         categoryService.delete(id);
-
         // 204 because there's nothing left to send back
         return ResponseEntity.noContent().build();
     }
