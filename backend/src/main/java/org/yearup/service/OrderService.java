@@ -14,6 +14,8 @@ import java.util.ArrayList;
 @Service
 public class OrderService
 {
+    private static final BigDecimal FREE_SHIPPING_FROM = new BigDecimal("50");
+    private static final BigDecimal SHIPPING_PRICE = new BigDecimal("9.99");
     private final OrderRepository orderRepository;
     private final OrderLineItemRepository orderLineItemRepository;
     private final ShoppingCartService shoppingCartService;
@@ -36,7 +38,8 @@ public class OrderService
     {
         // get the cart, empty = throw 400
         ShoppingCart shoppingCart = shoppingCartService.getByUserId(userId);
-        if (shoppingCart.getItems().isEmpty()){
+        if (shoppingCart.getItems().isEmpty())
+        {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
         }
 
@@ -55,9 +58,9 @@ public class OrderService
         order.setZip(profile.getZip());
 
         // orders under $50 pay shipping
-        if (shoppingCart.getTotal().compareTo(new BigDecimal("50")) < 0)
+        if (shoppingCart.getTotal().compareTo(FREE_SHIPPING_FROM) < 0)
         {
-            order.setShippingAmount(new BigDecimal("9.99"));
+            order.setShippingAmount(SHIPPING_PRICE);
         }
 
         // save first, the lines need the new order id
@@ -66,6 +69,16 @@ public class OrderService
         // get cart items to set order line items
         for (ShoppingCartItem cartItem : shoppingCart.getItems().values())
         {
+            Product product = cartItem.getProduct();
+
+            // stop the order if there isn't enough left
+            if (cartItem.getQuantity() > product.getStock())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough in stock: " + product.getName());
+
+
+            // the transaction saves the new stock
+            product.setStock(product.getStock() - cartItem.getQuantity());
+
             OrderLineItem orderLineItem = new OrderLineItem();
 
             // the order id connects each line to its order
