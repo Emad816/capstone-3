@@ -98,6 +98,19 @@ async function loadStore()
     await search();
 }
 
+// an order lowers the stock, so get the products again and redraw what shows them
+async function refreshStock()
+{
+    try { state.all = await api.products(); }
+    catch { return; } // the order already went through, so don't show an error over the receipt
+
+    state.shown = state.shown.map(p => findProduct(p.productId) ?? p);
+    drawShelf();
+    drawTicker();
+    drawFeatured();
+    startBillboard();
+}
+
 function fillTypes()
 {
     const chosen = $("genre").value;
@@ -524,6 +537,7 @@ async function openShipping()
             $("cart-dialog").close();
             await loadCart();
             showReceipt(receipt);
+            refreshStock();
         }
         catch (error)
         {
