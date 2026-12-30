@@ -24,8 +24,8 @@ public class ProfileService
     public Profile getByUserId(int userId)
     {
         // rare: the account exists, but its profile was never saved
-        return profileRepository.findById(userId).
-                orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return profileRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     public Profile updateProfileByUserId(int userId, Profile profile)

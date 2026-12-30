@@ -15,8 +15,8 @@ import java.util.List;
 @DataJpaTest
 @Import(ProductService.class)
 @Sql(scripts = "classpath:test-insert-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-class ProductServiceTest {
-
+class ProductServiceTest
+{
     @Autowired
     private ProductRepository productRepository;
 
@@ -33,7 +33,7 @@ class ProductServiceTest {
         // act
         List<Product> actual = productService.search(null, null, null, null);
 
-        //assert
+        // assert
         assertEquals(expected, actual);
     }
 

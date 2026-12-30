@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
-
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -40,8 +39,8 @@ public class ProductService
 
     public Product getById(int productId)
     {
-        return productRepository.findById(productId).
-                orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return productRepository.findById(productId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     public Product create(Product product)
@@ -67,7 +66,7 @@ public class ProductService
 
     public void delete(int productId)
     {
-        // check if it does exist
+        // 404 if the product doesn't exist
         getById(productId);
         productRepository.deleteById(productId);
     }

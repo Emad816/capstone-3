@@ -18,27 +18,33 @@ public class OrderReceipt
     {
     }
 
-    public Order getOrder() {
+    public Order getOrder()
+    {
         return order;
     }
 
-    public void setOrder(Order order) {
+    public void setOrder(Order order)
+    {
         this.order = order;
     }
 
-    public List<ShoppingCartItem> getLineItems() {
+    public List<ShoppingCartItem> getLineItems()
+    {
         return lineItems;
     }
 
-    public void setLineItems(List<ShoppingCartItem> lineItems) {
+    public void setLineItems(List<ShoppingCartItem> lineItems)
+    {
         this.lineItems = lineItems;
     }
 
-    public BigDecimal getTotal() {
+    public BigDecimal getTotal()
+    {
         return total;
     }
 
-    public void setTotal(BigDecimal total) {
+    public void setTotal(BigDecimal total)
+    {
         this.total = total;
     }
 }

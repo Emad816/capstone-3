@@ -11,7 +11,6 @@ import org.yearup.models.ShoppingCartItem;
 import org.yearup.repository.ShoppingCartRepository;
 import java.util.List;
 
-
 @Service
 public class ShoppingCartService
 {
@@ -27,7 +26,6 @@ public class ShoppingCartService
 
     public ShoppingCart getByUserId(int userId)
     {
-        // load the user's cart rows, look up each product, and build the ShoppingCart
         List<CartItem> rows = shoppingCartRepository.findByUserId(userId);
 
         ShoppingCart cart = new ShoppingCart();
@@ -72,7 +70,7 @@ public class ShoppingCartService
 
     public ShoppingCart updateQuantity(int productId, int quantity, int userId)
     {
-        CartItem  cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+        CartItem cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
         // can only change a product that's already in this user's cart
         if (cartItem == null)
@@ -84,7 +82,7 @@ public class ShoppingCartService
         // return the whole cart so the website can refresh the total
         return getByUserId(userId);
     }
-    
+
     // custom delete methods need a transaction
     @Transactional
     public ShoppingCart deleteProducts(int userId)

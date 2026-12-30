@@ -19,13 +19,11 @@ public class CategoryService
 
     public List<Category> getAllCategories()
     {
-        // get all categories
         return categoryRepository.findAll();
     }
 
     public Category getById(int categoryId)
     {
-        // 404 if the category doesn't exist
         return categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }

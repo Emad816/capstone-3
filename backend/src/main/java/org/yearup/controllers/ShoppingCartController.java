@@ -16,7 +16,6 @@ import java.security.Principal;
 @PreAuthorize("isAuthenticated()") // every cart action needs a logged-in user
 public class ShoppingCartController
 {
-    // a shopping cart controller depends on the service layer
     private final ShoppingCartService shoppingCartService;
     private final UserService userService;
 
@@ -26,52 +25,38 @@ public class ShoppingCartController
         this.userService = userService;
     }
 
-
-    // each method in this controller requires a Principal object as a parameter
     @GetMapping("")
     public ShoppingCart getCart(Principal principal)
     {
-        int userId = getUserId(principal);
-        // use the shoppingCartService to get all items in the cart and return the cart
+        int userId = userService.getIdByUsername(principal.getName());
         return shoppingCartService.getByUserId(userId);
     }
 
     @PostMapping("/products/{productId}")
     public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal)
     {
-        int userId = getUserId(principal);
-        // use the shoppingCartService to add new item to shopping cart
+        int userId = userService.getIdByUsername(principal.getName());
         ShoppingCart shoppingCart = shoppingCartService.addProduct(productId, userId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(shoppingCart);
     }
 
-
     @PutMapping("/products/{productId}")
     public ShoppingCart updateProduct(@PathVariable int productId,
                                       @Valid @RequestBody ShoppingCartItem item, Principal principal)
     {
-        int userId = getUserId(principal);
+        int userId = userService.getIdByUsername(principal.getName());
         // quantity is the only value we use from the body
         int quantity = item.getQuantity();
 
         return shoppingCartService.updateQuantity(productId, quantity, userId);
     }
 
-
     @DeleteMapping("")
     public ShoppingCart clearCart(Principal principal)
     {
-        int userId = getUserId(principal);
+        int userId = userService.getIdByUsername(principal.getName());
 
         return shoppingCartService.deleteProducts(userId);
     }
-
-
-    // helper method: the token only has the username, so look up the id
-    private int getUserId(Principal principal)
-    {
-        return userService.getByUserName(principal.getName()).getId();
-    }
-
 }

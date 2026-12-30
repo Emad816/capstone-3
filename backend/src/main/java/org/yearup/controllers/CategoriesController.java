@@ -5,7 +5,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Category;
 import org.yearup.models.Product;
 import org.yearup.service.CategoryService;
@@ -31,7 +30,6 @@ public class CategoriesController
     @PreAuthorize("permitAll()")
     public List<Category> getAll()
     {
-        // find and return all categories
         return categoryService.getAllCategories();
     }
 
@@ -41,13 +39,11 @@ public class CategoriesController
         return categoryService.getById(id);
     }
 
-
     @GetMapping("{categoryId}/products")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
-        // Check if category exists first throw 404
+        // 404 if the category doesn't exist
         categoryService.getById(categoryId);
-        // get a list of product by categoryId
         return productService.listByCategoryId(categoryId);
     }
 
@@ -63,11 +59,10 @@ public class CategoriesController
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public Category updateCategory(@PathVariable int id,@Valid @RequestBody Category category)
+    public Category updateCategory(@PathVariable int id, @Valid @RequestBody Category category)
     {
         return categoryService.update(id, category);
     }
-
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
