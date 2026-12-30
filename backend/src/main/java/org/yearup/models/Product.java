@@ -1,7 +1,9 @@
 package org.yearup.models;
 
 import jakarta.persistence.*;
-
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Entity
@@ -13,12 +15,16 @@ public class Product
     @Column(name = "product_id")
     private int productId;
 
+    @NotBlank
     @Column(name = "name")
     private String name;
 
+    @Min(0)
+    @NotNull
     @Column(name = "price")
     private BigDecimal price;
 
+    @Min(1)
     @Column(name = "category_id")
     private int categoryId;
 
@@ -28,6 +34,7 @@ public class Product
     @Column(name = "subcategory")
     private String subCategory;
 
+    @Min(0)
     @Column(name = "stock")
     private int stock;
 
