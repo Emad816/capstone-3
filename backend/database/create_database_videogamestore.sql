@@ -188,6 +188,27 @@ VALUES  ('Xbox Wireless Controller', 64.99, 3, 'Official Xbox wireless controlle
         ('Xbox Wireless Controller', 64.99, 3, 'Premium Xbox controller for competitive gaming.', 'xbox-controller.jpg', 50, 0, 'Controller'),
         ('Gaming Mousepad XL', 19.99, 3, 'Professional XL mousepad for gaming.', 'xl-mousepad.jpg', 100, 1, 'Peripheral');
 
+-- the GTA and Battlefield series
+INSERT INTO products (name, price, category_id, description, image_url, stock, featured, subcategory)
+VALUES  ('Grand Theft Auto VI', 79.99, 1, 'Open-world crime story set in modern-day Vice City.', 'gta-6.jpg', 60, 1, 'Action'),
+        ('Grand Theft Auto IV', 19.99, 2, 'Niko Bellic chases the American dream in Liberty City.', 'gta-4.jpg', 40, 0, 'Action'),
+        ('Grand Theft Auto: San Andreas', 14.99, 2, 'CJ comes home to Los Santos to take back the streets.', 'gta-san-andreas.jpg', 35, 0, 'Action'),
+        ('Grand Theft Auto: Vice City', 9.99, 2, 'Neon nights and 1980s crime in Vice City.', 'gta-vice-city.jpg', 30, 0, 'Action'),
+        ('Battlefield 6', 69.99, 2, 'Modern all-out warfare on huge destructible maps.', 'battlefield-6.jpg', 50, 1, 'Shooter'),
+        ('Battlefield 2042', 59.99, 2, 'Near-future warfare with storms and massive battles.', 'battlefield-2042.jpg', 40, 0, 'Shooter'),
+        ('Battlefield V', 49.99, 2, 'World War II shooter built around your squad.', 'battlefield-5.jpg', 35, 0, 'Shooter'),
+        ('Battlefield 1', 39.99, 2, 'World War I battles with tanks, horses and biplanes.', 'battlefield-1.jpg', 45, 0, 'Shooter'),
+        ('Battlefield Hardline', 19.99, 2, 'Cops against criminals in fast city heists.', 'battlefield-hardline.jpg', 30, 0, 'Shooter'),
+        ('Battlefield 4', 19.99, 2, 'Modern war where whole buildings come down.', 'battlefield-4.jpg', 60, 0, 'Shooter'),
+        ('Battlefield 3', 14.99, 2, 'Military shooter with tanks, jets and large maps.', 'battlefield-3.jpg', 40, 0, 'Shooter'),
+        ('Battlefield: Bad Company 2', 14.99, 2, 'The misfit squad returns for a bigger fight.', 'battlefield-bad-company-2.jpg', 25, 0, 'Shooter'),
+        ('Battlefield 1943', 9.99, 1, 'Pacific island battles of World War II.', 'battlefield-1943.jpg', 1, 0, 'Shooter'),
+        ('Battlefield: Bad Company', 9.99, 1, 'Four misfit soldiers go looking for gold.', 'battlefield-bad-company.jpg', 12, 0, 'Shooter'),
+        ('Battlefield 2142', 9.99, 2, 'Walkers and flying Titans fight in a new ice age.', 'battlefield-2142.jpg', 15, 0, 'Shooter'),
+        ('Battlefield 2', 9.99, 2, 'Modern combat led by squads and commanders.', 'battlefield-2.jpg', 20, 0, 'Shooter'),
+        ('Battlefield Vietnam', 9.99, 2, 'Jungle warfare with helicopters and river boats.', 'battlefield-vietnam.jpg', 20, 0, 'Shooter'),
+        ('Battlefield 1942', 9.99, 2, 'The World War II classic that started the series.', 'battlefield-1942.jpg', 25, 0, 'Shooter');
+
 -- add shopping cart items
 INSERT INTO shopping_cart (user_id, product_id, quantity)
 VALUES  (3, 8, 1),
