@@ -36,20 +36,29 @@ public class OrderService
     @Transactional
     public OrderReceipt checkout(int userId)
     {
-        // get the cart, empty = throw 400
         ShoppingCart shoppingCart = shoppingCartService.getByUserId(userId);
         if (shoppingCart.getItems().isEmpty())
         {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
         }
 
-        // get the profile to set order values
+        // save first, the lines need the new order id
+        Order order = saveOrder(userId, shoppingCart);
+
+        saveOrderLineItems(order, shoppingCart);
+        OrderReceipt orderReceipt = buildOrderReceipt(order, shoppingCart);
+
+        // clear the cart
+        shoppingCartService.deleteProducts(userId);
+        return orderReceipt;
+    }
+
+    private Order saveOrder(int userId, ShoppingCart shoppingCart)
+    {
         Profile profile = profileService.getByUserId(userId);
 
-        // start new order
         Order order = new Order();
 
-        // set order values
         order.setUserId(userId);
         order.setDate(LocalDateTime.now());
         order.setAddress(profile.getAddress());
@@ -63,35 +72,31 @@ public class OrderService
             order.setShippingAmount(SHIPPING_PRICE);
         }
 
-        // save first, the lines need the new order id
-        orderRepository.save(order);
+        return orderRepository.save(order);
+    }
 
-        // get cart items to set order line items
+    private void saveOrderLineItems(Order order, ShoppingCart shoppingCart)
+    {
         for (ShoppingCartItem cartItem : shoppingCart.getItems().values())
         {
             Product product = cartItem.getProduct();
-
-            // stop the order if there isn't enough left
-            if (cartItem.getQuantity() > product.getStock())
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough in stock: " + product.getName());
-
-
-            // the transaction saves the new stock
-            product.setStock(product.getStock() - cartItem.getQuantity());
+            takeFromStock(product, cartItem.getQuantity());
 
             OrderLineItem orderLineItem = new OrderLineItem();
 
             // the order id connects each line to its order
             orderLineItem.setOrderId(order.getOrderId());
             orderLineItem.setProductId(cartItem.getProductId());
-            orderLineItem.setSalesPrice(cartItem.getProduct().getPrice());
+            orderLineItem.setSalesPrice(product.getPrice());
             orderLineItem.setQuantity(cartItem.getQuantity());
             orderLineItem.setDiscount(cartItem.getDiscountPercent());
 
-            // save order line item to DB
             orderLineItemRepository.save(orderLineItem);
         }
+    }
 
+    private OrderReceipt buildOrderReceipt(Order order, ShoppingCart shoppingCart)
+    {
         // build the receipt from the cart we already loaded
         OrderReceipt orderReceipt = new OrderReceipt();
 
@@ -99,8 +104,17 @@ public class OrderService
         orderReceipt.setLineItems(new ArrayList<>(shoppingCart.getItems().values()));
         orderReceipt.setTotal(shoppingCart.getTotal().add(order.getShippingAmount()));
 
-        // clear the cart
-        shoppingCartService.deleteProducts(userId);
         return orderReceipt;
+    }
+
+    private void takeFromStock(Product product, int quantity)
+    {
+        if (quantity > product.getStock())
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough in stock: " + product.getName());
+        }
+
+        // the transaction saves the new stock
+        product.setStock(product.getStock() - quantity);
     }
 }
