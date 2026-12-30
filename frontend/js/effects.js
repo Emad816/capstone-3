@@ -1,4 +1,4 @@
-// the show: tilting cards, poster colored glow, posters that fly to the cart.
+// the show: boxes that turn, poster colored glow, posters that fly to the cart, sparks and neon.
 // nothing here talks to the API, and the store still works without it
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67,13 +67,104 @@ if (!calm) document.addEventListener("pointermove", event =>
     leaning = card;
     const box = card.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
-    card.style.setProperty("--lean-x", `${((.5 - y) * 14).toFixed(1)}deg`);
-    card.style.setProperty("--lean-y", `${((x - .5) * 18).toFixed(1)}deg`);
+    card.style.setProperty("--lean-x", `${((.5 - y) * 12).toFixed(1)}deg`);
+    card.style.setProperty("--lean-y", `${((x - .5) * 20).toFixed(1)}deg`);
     card.style.setProperty("--light-x", `${(x * 100).toFixed(0)}%`);
     card.style.setProperty("--light-y", `${(y * 100).toFixed(0)}%`);
 });
 
 document.documentElement.addEventListener("pointerleave", standStraight);
+
+// ---------- depth ----------
+
+// the signs and the headline move a little against the city
+const hero = document.querySelector(".hero");
+let mouse = null;
+
+if (!calm) addEventListener("pointermove", event =>
+{
+    if (event.pointerType !== "mouse" || scrollY > innerHeight) return;
+    if (!mouse) requestAnimationFrame(() =>
+    {
+        hero.style.setProperty("--mouse-x", (mouse.clientX / innerWidth * 2 - 1).toFixed(3));
+        hero.style.setProperty("--mouse-y", (mouse.clientY / innerHeight * 2 - 1).toFixed(3));
+        mouse = null;
+    });
+    mouse = event;
+}, { passive: true });
+
+// ---------- neon ----------
+
+// a new word on a neon sign flickers before it stays on
+function lightUp(sign, words)
+{
+    if (sign.textContent === words) return;
+    sign.textContent = sign.dataset.text = words;
+    if (!calm) sign.animate({ opacity: [.1, 1, .15, .9, .3, 1] }, { duration: 520, easing: "steps(6)" });
+}
+
+// the signs further down switch on when you get to them
+if (!calm)
+{
+    const arrive = new IntersectionObserver(entries => entries.filter(entry => entry.isIntersecting).forEach(({ target }) =>
+    {
+        arrive.unobserve(target);
+        target.animate({ opacity: [.08, .9, .12, 1, .2, .2, 1] }, { duration: 900, easing: "steps(7)" });
+    }), { threshold: .6 });
+    document.querySelectorAll("h2.neon, .footer-sign").forEach(sign => arrive.observe(sign));
+}
+
+// ---------- sparks ----------
+
+const sparkColors = ["#ffb163", "#ffe81f", "#ff2e7e", "#29e6f0", "#fff"];
+let sparks = [], sparkSheet = null;
+
+function burst(x, y, amount, power = 1, turn = null)
+{
+    if (calm || !HTMLElement.prototype.showPopover) return;
+    for (let i = 0; i < amount; i++)
+    {
+        const angle = turn === null ? Math.random() * Math.PI * 2 : turn + (Math.random() - .5) * 1.1, speed = (2 + Math.random() * 9) * power;
+        sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: .012 + Math.random() * .022, wide: 1 + Math.random() * 2, color: sparkColors[Math.floor(Math.random() * sparkColors.length)] });
+    }
+    if (sparkSheet) { sparkSheet.hidePopover(); sparkSheet.showPopover(); return; } // back on top of a dialog that just opened
+
+    sparkSheet = document.createElement("canvas");
+    sparkSheet.className = "sparks";
+    sparkSheet.popover = "manual";
+    sparkSheet.width = innerWidth; sparkSheet.height = innerHeight;
+    document.body.append(sparkSheet);
+    sparkSheet.showPopover();
+    requestAnimationFrame(drawSparks);
+}
+
+function drawSparks()
+{
+    const ctx = sparkSheet.getContext("2d");
+    ctx.clearRect(0, 0, sparkSheet.width, sparkSheet.height);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    sparks = sparks.filter(spark => (spark.life -= spark.fade) > 0);
+    for (const spark of sparks)
+    {
+        spark.vx *= .97; spark.vy = spark.vy * .97 + .16; // air and gravity
+        spark.x += spark.vx; spark.y += spark.vy;
+        ctx.globalAlpha = Math.min(1, spark.life * 1.6);
+        ctx.strokeStyle = spark.color;
+        ctx.lineWidth = spark.wide;
+        ctx.beginPath(); ctx.moveTo(spark.x, spark.y); ctx.lineTo(spark.x - spark.vx * 2.2, spark.y - spark.vy * 2.2); ctx.stroke();
+    }
+    if (sparks.length) requestAnimationFrame(drawSparks);
+    else { sparkSheet.remove(); sparkSheet = null; }
+}
+
+// an order went through
+function celebrate()
+{
+    const w = innerWidth, h = innerHeight;
+    burst(w / 2, h * .2, 60, 1.1);
+    [[0, 260], [w, 420], [0, 760], [w, 900]].forEach(([x, wait]) => setTimeout(() => burst(x, h * .8, 70, 1.9, x ? -2.2 : -.95), wait));
+}
 
 // ---------- movement ----------
 
@@ -81,9 +172,16 @@ document.documentElement.addEventListener("pointerleave", standStraight);
 function dealCards(cards)
 {
     if (calm) return;
+    if (!cards.length) return;
     [...cards].slice(0, 18).forEach((card, i) => card.animate(
-        [{ opacity: 0, translate: "0 34px", filter: "brightness(3)" }, { opacity: 1, translate: "0 0", filter: "none" }],
-        { duration: 380, delay: i * 28, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" }));
+        [{ opacity: 0, translate: "0 -26px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 420, delay: i * 30, easing: "cubic-bezier(.3, 1.3, .5, 1)", fill: "backwards" }));
+
+    // a line of warm light runs down the shelves first
+    const scan = document.createElement("div");
+    scan.className = "scan";
+    cards[0].parentElement.append(scan);
+    scan.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${innerHeight}px)`, opacity: 0 }], { duration: 760, easing: "ease-in" }).finished.finally(() => scan.remove());
 }
 
 // the poster that was clicked grows into the poster in the dialog
@@ -121,7 +219,11 @@ function flyToCart(art, cartButton)
         { transform: "none", opacity: 1 },
         { transform: `translate(${x * .45}px, ${y * .45 - 90}px) scale(.55) rotate(10deg)`, opacity: 1, offset: .5 },
         { transform: `translate(${x}px, ${y}px) scale(.06) rotate(24deg)`, opacity: .5 }
-    ], { duration: 680, easing: "cubic-bezier(.5, 0, .3, 1)" }).finished.finally(() => flyer.remove());
+    ], { duration: 680, easing: "cubic-bezier(.5, 0, .3, 1)" }).finished.finally(() =>
+    {
+        flyer.remove();
+        burst(to.left + to.width / 2, to.top + to.height / 2, 34, .8);
+    });
     setTimeout(() => flyer.remove(), 1500); // in case the browser paused the animation
 }
 

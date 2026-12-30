@@ -155,10 +155,10 @@ function drawShelf()
 {
     // the API has no name search, so the page does that part
     const words = $("search").value.trim().toLowerCase();
-    const products = state.shown.filter(p => p.name.toLowerCase().includes(words));
+    const products = state.shown.filter(p => p.name.toLowerCase().includes(words) && (p.stock > 0 || !$("in-stock").checked));
     if (sorts[$("sort").value]) products.sort(sorts[$("sort").value]);
 
-    $("store-title").textContent = state.category ? categoryName(Number(state.category)) : "Everything on the shelf";
+    lightUp($("store-title"), state.category ? categoryName(Number(state.category)) : "Everything on the shelf");
     $("result-count").textContent = products.length === 1 ? "1 product" : `${products.length} products`;
 
     $("products").innerHTML = products.length
@@ -169,9 +169,12 @@ function drawShelf()
 function card(product)
 {
     const out = product.stock < 1;
-    return `<article class="card ${config.useProductPhotos ? "photo" : ""}" data-glow>
+    const note = out ? `<span class="stamp"><em class="neon" data-text="Sold out">Sold out</em></span>`
+        : product.stock <= config.lowStock ? `<em class="left">Only ${product.stock} left</em>` : "";
+    return `<article class="card ${config.useProductPhotos ? "photo" : ""} ${out ? "sold" : ""}" data-glow>
         <button type="button" class="cover" data-open="${product.productId}" data-lean>
-            <span class="lift"><span class="frame">${artwork(product)}</span></span>
+            <span class="lift"><span class="frame">${artwork(product)}${note}</span></span>
+            <span class="board"></span>
             <h3>${safe(product.name)}</h3>
         </button>
         <div class="card-foot">
@@ -200,7 +203,7 @@ function openProduct(id, from)
     {
         // the first picture is the blurred light behind the second one
         dialog.innerHTML = `
-            <div class="detail-art" data-glow>${artwork(product)}<div class="detail-poster">${artwork(product)}</div></div>
+            <div class="detail-art" data-glow>${artwork(product)}<div class="detail-poster" data-lean>${artwork(product)}</div></div>
             <div class="detail-text">
                 <button type="button" class="close" data-close aria-label="Close">×</button>
                 <h2 id="detail-name">${safe(product.name)}</h2>
@@ -208,7 +211,7 @@ function openProduct(id, from)
                 <dl>
                     <div><dt>Department</dt><dd>${safe(categoryName(product.categoryId))}</dd></div>
                     <div><dt>Type</dt><dd>${safe(product.subCategory)}</dd></div>
-                    <div><dt>In stock</dt><dd>${product.stock}</dd></div>
+                    <div><dt>In stock</dt><dd class="stock ${product.stock <= config.lowStock ? "low" : ""}"><i class="cells" style="--on:${Math.min(10, Math.ceil(product.stock / 10))}"></i>${product.stock}</dd></div>
                 </dl>
                 <div class="detail-buy">
                     <p class="detail-price">${price(product.price)}</p>
@@ -224,22 +227,35 @@ function openProduct(id, from)
     morph(from, show, () => dialog.querySelector(".detail-poster .art"));
 }
 
-// the light strip under the city: featured products and their prices
+// featured products that can be bought, each name once, with the star of the store in front
+function featuredProducts()
+{
+    const names = new Set();
+    return state.all.filter(p => p.featured && p.stock > 0 && !names.has(p.name) && names.add(p.name))
+        .sort((a, b) => (b.name === config.star) - (a.name === config.star));
+}
+
+// the neon strips: featured products under the city, and the newest products over the store
 function drawTicker()
 {
-    const items = state.all.filter(p => p.featured && p.stock > 0).map(p => `<span>${safe(p.name)} <b>${price(p.price)}</b></span>`).join("");
-    if (!items) return;
-    $("ticker").innerHTML = `<div>${items}</div><div>${items}</div>`; // twice, so the loop has no gap
-    $("ticker").hidden = false;
+    const newest = state.all.filter(p => !p.featured && p.stock > 0).sort((a, b) => b.productId - a.productId).slice(0, 16);
+    fillTicker($("ticker"), featuredProducts());
+    fillTicker($("ticker-new"), newest);
+}
+
+function fillTicker(strip, products)
+{
+    const items = products.map(p => `<span>${safe(p.name)} <b>${price(p.price)}</b></span>`).join("");
+    strip.innerHTML = `<div>${items}</div><div>${items}</div>`; // twice, so the loop has no gap
+    strip.hidden = !items;
 }
 
 function drawFeatured()
 {
-    const names = new Set();
-    const featured = state.all.filter(p => p.featured && p.stock > 0 && !names.has(p.name) && names.add(p.name));
+    const featured = featuredProducts();
     if (!featured.length) return;
-    $("featured-list").innerHTML = featured.map(p => `<li data-glow>
-        <button type="button" class="slab" data-open="${p.productId}">${artwork(p)}<span><b>${safe(p.name)}</b>${price(p.price)}</span></button>
+    $("featured-list").innerHTML = featured.map(p => `<li data-glow class="${p.name === config.star ? "star" : ""}">
+        <button type="button" class="slab" data-open="${p.productId}">${p.name === config.star ? `<i class="rim"></i><em class="neon" data-text="${safe(config.starNote)}">${safe(config.starNote)}</em>` : ""}${artwork(p)}<span><b>${safe(p.name)}</b>${price(p.price)}</span><i class="mirror">${artwork(p)}</i></button>
     </li>`).join("");
     $("featured").hidden = false;
 }
@@ -249,8 +265,10 @@ let billboardTimer;
 
 function startBillboard()
 {
-    const featured = state.all.filter(p => p.featured && p.stock > 0);
+    let featured = featuredProducts();
     if (!featured.length) return;
+    const [star, ...others] = featured;
+    if (star.name === config.star && others.length) featured = others.flatMap(p => [star, p]); // the star comes back every second time
 
     let turn = 0;
     const show = () =>
@@ -568,6 +586,7 @@ function showReceipt(receipt)
         <div class="paper-slot"><div class="paper">${rows.join("")}<div class="barcode" aria-hidden="true"></div></div></div>
         <button type="button" class="button" data-close>Keep shopping</button>`;
     $("receipt-dialog").showModal();
+    celebrate();
 }
 
 // ---------- events ----------
@@ -608,6 +627,7 @@ $("category-tabs").addEventListener("change", event =>
 });
 $("genre").addEventListener("change", search);
 $("search").addEventListener("input", drawShelf);
+$("in-stock").addEventListener("change", () => { drawShelf(); dealCards($("products").querySelectorAll(".card")); });
 $("sort").addEventListener("change", () => { drawShelf(); dealCards($("products").querySelectorAll(".card")); });
 
 let sliderTimer;
@@ -629,8 +649,8 @@ $("filters").addEventListener("submit", event => event.preventDefault());
 $("filters").addEventListener("reset", () => setTimeout(() => { state.category = ""; fillTypes(); search(); }));
 
 document.title = config.storeName;
-document.querySelectorAll("[data-store-name]").forEach(element => { element.textContent = config.storeName; });
+document.querySelectorAll("[data-store-name]").forEach(element => { element.textContent = element.dataset.text = config.storeName; });
 
-const rebuildCity = startCity($("city"));
+const rebuildCity = openCity($("city"));
 drawAccount();
 loadStore().then(loadCart);
