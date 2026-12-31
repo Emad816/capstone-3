@@ -2,13 +2,21 @@
 
 ## Games and gear, open all night.
 
-### A full video game store: a Spring Boot REST API, a MySQL database, and a neon storefront that talks to it.
+### NIGHTCART is an online video game store. I built the back end with Spring Boot and MySQL. Customers can browse, search, log in, fill a cart, and check out.
 
 ![NIGHTCART home page](docs/images/home.jpg)
 
+## What I did
+
+- **Built the category endpoints, with admin-only changes**
+- **Fixed the product search bug and the stock update bug**
+- **Built the shopping cart and user profile**
+- **Built the whole order feature: the order and order line classes, checkout, and the receipt**
+- **Added a stock check, so nobody can order more than the store has**
+
 <!-- TOC -->
 * [🌃 Capstone 3: NIGHTCART](#-capstone-3-nightcart)
-  * [Games and gear, open all night.](#games-and-gear-open-all-night)
+  * [What I did](#what-i-did)
   * [⚡ Features](#-features)
   * [🐛 Bugs I fixed](#-bugs-i-fixed)
   * [📸 Screens](#-screens)
